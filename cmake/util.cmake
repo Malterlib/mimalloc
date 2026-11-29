@@ -59,6 +59,15 @@ function(check_symbol_exists_with_libs symbol headers libs outvar)
 endfunction()
 
 function(check_big_endian outvar)
+  # The byte order that CMake determines for the C compiler also works when cross compiling, where the test can't run
+  if(CMAKE_C_BYTE_ORDER)
+    if(CMAKE_C_BYTE_ORDER STREQUAL "BIG_ENDIAN")
+      set(${outvar} ON PARENT_SCOPE)
+    else()
+      set(${outvar} OFF PARENT_SCOPE)
+    endif()
+    return()
+  endif()
   check_c_source_runs("int main(void) { const unsigned int n = 1; return *(const unsigned char*)&n; }" ${outvar})
 endfunction()
 
